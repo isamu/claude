@@ -54,13 +54,17 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
 7. Read the whole diff (`git diff "$BASE_SHA"...HEAD`) and **tier the PR** — see the next section. Say the tier and the reason to the user before round 1.
 8. **Prove Codex's sandbox works, before round 1.** This is the cheapest step on this page and the one whose absence has cost the most rounds:
 
-   **Two flags this repo's Codex needs, both learned the hard way on 2026-08-21:**
+   **Two things this repo's Codex needs, both learned the hard way:**
 
-   - **`--model gpt-5.5`.** The configured default in `~/.codex/config.toml` was
-     `gpt-5.6-luna`, which the installed CLI (v0.137.0) answers with
-     `400 invalid_request_error: requires a newer version of Codex`. `codex exec`
-     produces NO output and exits 0-ish noise. Pass the model explicitly rather than
-     inheriting a config a CLI upgrade can invalidate.
+   - **A model the CLI and the account both accept — and no model is safe to hard-code.**
+     On 2026-08-21 the configured `gpt-5.6-luna` was refused by CLI v0.137.0
+     (`requires a newer version of Codex`), so `--model gpt-5.5` was pinned. On
+     2026-10-15, with CLI v0.156.1, the pin itself was refused (`The 'gpt-5.5' model
+     is not supported when using Codex with a ChatGPT account`) and the configured
+     default worked. Either way `codex exec` produces NO stdout. So: run the probe
+     with the configured default first; if stdout is empty, read `err.txt` for the
+     400 and retry with `--model <one it accepts>`. Use whatever passed the probe for
+     every call in the loop.
    - **`-c sandbox_workspace_write.network_access=true`.** `--sandbox workspace-write`
      alone gives Codex NO network. Measured on a real worktree: vitest exit 1, socket
      bind exit 1, `curl https://api.github.com` status 000, `gh pr view` "error
@@ -72,7 +76,7 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    EVERY call in the loop, not just the pre-flight.
 
    ```bash
-   codex exec --model gpt-5.5 --sandbox workspace-write \
+   codex exec --sandbox workspace-write \
      -c 'sandbox_workspace_write.network_access=true' \
      "Do not review anything. Run these and report each command's EXIT CODE verbatim:
         1. <EVERY suite the review will lean on — ONE LINE EACH, see below>
@@ -151,7 +155,7 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    background** — and every backgrounded call needs `< /dev/null` and a `timeout`:
 
    ```bash
-   timeout 2400 codex exec --model gpt-5.5 --sandbox workspace-write \
+   timeout 2400 codex exec --sandbox workspace-write \
      -c 'sandbox_workspace_write.network_access=true' "$(cat prompt.txt)" \
      < /dev/null > raw.txt 2> err.txt
    ```
