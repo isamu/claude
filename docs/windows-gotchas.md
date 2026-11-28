@@ -101,6 +101,36 @@ Read them from the environment instead, and treat unset values as absent:
 
 ---
 
+## A symlink's relative target has its `..` cancelled on paper
+
+POSIX follows a relative symlink target one component at a time: for
+`notes -> hop/../new.txt`, the kernel follows `hop` first, and the `..` then
+climbs from where `hop` really points. Windows cancels `hop\..` on paper before
+following anything, so the same link resolves to `new.txt` beside the link. The
+same applies when `hop` does not exist: `missing\..\victim.txt` resolves on
+Windows, whereas POSIX stops with `ENOENT`.
+
+So **one link names two different files depending on the OS**. Code that
+reimplements link resolution — a containment check that follows a dangling link
+to decide where a write would land, for instance — is right on one platform and
+wrong on the other. On Windows CI the wrong platform's answer shows up as a write
+landing somewhere other than the path the check returned, and, in one seed, as a
+write that left the project entirely.
+
+**Fix.** Do not reimplement it on Windows. Let `realpathSync.native` answer for
+anything it can resolve. For what it cannot resolve (a dangling link), refuse
+rather than guess. In a test, compare against the platform's own
+`realpathSync.native` rather than hard-coding one OS's answer.
+
+A junction (`symlinkSync(target, path, "junction")`) is reported by `lstat` as a
+symbolic link, and `readlinkSync` returns its target, so it takes the same path as
+a symlink.
+
+Seen in mulmoterminal #3304: a POSIX-correct component walk passed macOS and Linux
+CI and failed Windows CI on these cases.
+
+---
+
 ## Confirm the Windows CI job actually runs on your PR
 
 A repo may deliberately keep Windows out of the per-PR matrix to save
