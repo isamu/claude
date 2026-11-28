@@ -309,7 +309,7 @@ codex exec --sandbox workspace-write \
    axis you did not look at is the one answer that makes this loop longer, because
    it is indistinguishable from a clean axis until round three.
 
-   ── EACH FINDING CARRIES FOUR THINGS ─────────────────────────────────────────
+   ── EACH FINDING CARRIES FIVE THINGS ─────────────────────────────────────────
    1. SEVERITY — P1 blocker / P2 should fix / P3 nit / N note.
 
       **N is for a finding whose only remedy is editing PROSE** — a comment, a
@@ -326,6 +326,10 @@ codex exec --sandbox workspace-write \
       Merely behind is N: a count that no longer matches, an enumeration the code
       outgrew, a name that moved, a figure from an earlier commit. **Counts are the
       recurring instance** — say so rather than filing each one.
+
+      **A finding without EVIDENCE (item 5) is N too, whatever it would otherwise
+      be** — mark it UNVERIFIED. "This could break if…" costs the author a whole
+      round; report it, but it does not hold the verdict.
    2. EVERY SITE. If the same mistake appears elsewhere in the repo, list every
       occurrence NOW — grep for it. A finding reported at one site and fixed at one
       site comes back next round as 'the same problem over here', which is the
@@ -335,6 +339,18 @@ codex exec --sandbox workspace-write \
    4. WHAT WOULD CHANGE YOUR MIND — the fact that, if true, makes this a
       non-issue. This is what lets a disagreement be settled in this round instead
       of the next one.
+   5. EVIDENCE that it is real — one of:
+      - a RUN: the command and what it printed (the failing line, the wrong value,
+        a mutation the tests let through);
+      - a STATIC PROOF: the real entry point and the caller that supplies the
+        input, AND the code fact that makes the result wrong there (the ordering
+        not held, the invariant broken, the value produced). A path that merely
+        REACHES the line is not evidence: it shows the code runs, not that it is
+        wrong;
+      - a RULE or CLAIM: the sentence quoted (CLAUDE.md, the PR body, a comment,
+        the docs) beside the line that contradicts it.
+      A real problem you cannot run (a race, a path only another platform takes)
+      still qualifies through a static proof.
 
    ── ALREADY SETTLED — do not raise these again in the same form ──────────────
    <paste ledger.md verbatim here>
@@ -548,8 +564,8 @@ to the wrong side of". That is the line: **would believing this sentence cause a
 
 So:
 
-- severity **N** exists for prose-only findings and does not block the verdict (see *EACH FINDING
-  CARRIES FOUR THINGS*). Collect them; fix them once, at the end.
+- severity **N** exists for prose-only findings, and for findings without evidence, and does not block
+  the verdict (see *EACH FINDING CARRIES FIVE THINGS*). Collect them; fix them once, at the end.
 - do not put a standing "claims" axis in a tier-S brief at all. In tier C, word it as *"report a
   sentence that would cause a WRONG CHANGE if believed; file anything merely behind as N"*.
 - never tell the reviewer it has found false prose before. It is a request, not a compliment, and it
