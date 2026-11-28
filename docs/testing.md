@@ -85,3 +85,23 @@ across that range, not reading the diff.
 - **In a deeply nested function, a pure-rule extraction may not be reachable at all** until a block moves first: the rule leaves but the parent's nesting stays, so the metric barely follows and the rule is still buried. When that is the shape, move the block **for a named rule** — say which rule the move exposes — rather than reporting the move itself as testability work.
 
 - In a monorepo, check whether a test imports through the **package name** (resolving to built `dist/`) or the source path. If it is the package name, editing the source changes nothing until that package is rebuilt — mutation checks then report "still green" and prove nothing.
+
+## The point of an extraction is SAFETY, not size — and a costed "no" beats a risky lift
+
+Splitting a large function is worth doing because it makes a rule **catchable**, not because the
+number of lines fell. Rank the outcomes and take the highest one available:
+
+> a decision made testable > a block moved with its behaviour **proved** > a block moved with its
+> behaviour **argued** > nothing
+
+**The last is a real option and it beats the third.** When you cannot establish that a lift preserves
+behaviour, do not lift it — report it costed (what it would buy, what the risk is, what would have to
+be established first) and move on. That report is a first-class deliverable: the next person reads it
+instead of rediscovering it. This overrides the 20-line rule, which is a target and not a licence.
+
+**MUST measure the safety, not the shrinkage:** invert each decision you extracted and run the
+**pre-existing** suite against both trees, with any test you added **excluded from the denominator**.
+A denominator holding your own new tests reports a perfect score and says nothing about what shipped.
+The number that means something is *"N decisions that could be silently broken now go red"* — which is
+how a session found a `?? → ||` on a token count that inverted with every one of 163 shipped tests
+green, on a value that is billing input.

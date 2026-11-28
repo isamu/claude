@@ -44,8 +44,10 @@ Evaluate strictly:
 2. <specific question 2>
 ...
 
-End with a line 'CODEX VERDICT: LGTM' or 'CODEX VERDICT: CHANGES REQUESTED' + bullet list."
+End with a line 'CODEX VERDICT: LGTM' or 'CODEX VERDICT: CHANGES REQUESTED' + bullet list." </dev/null
 ```
+
+`</dev/null` is required: run from a tool call, `codex exec` otherwise prints `Reading additional input from stdin...` and waits forever with no verdict.
 
 Three things make or break this call:
 
@@ -53,7 +55,7 @@ Three things make or break this call:
 - **Ask specific questions, not "review this".** Generic prompts get generic answers. Ask the things you actually fear: is the happy path byte-identical? does a retry double-execute a side effect? does removing this throw swallow an error that should fail? is the guard nesting right?
 - **Force the verdict marker.** Without the contract you get prose you can't act on.
 
-Codex output is long — `| tail -60` to get the findings + verdict.
+Codex output is long — write it to a file and `tail -60` that, rather than filtering the pipe with `grep`: its lines carry ANSI colour codes, so a pattern like `^codex$` matches nothing and the verdict is lost.
 
 ### 4. YOU evaluate every finding
 

@@ -1,7 +1,35 @@
 # Working one backlog issue in parallel
 
-The rules are in [`CLAUDE.md`](../CLAUDE.md) → *Working one backlog issue in parallel*. This is what
-they cost.
+A tracking issue holding a list of entries — a lint backlog, a migration, an audit — invites several agents at once. What breaks is never the code; it is the *coordination*, and every rule below was paid for.
+
+**Before starting**
+
+- MUST **claim the entry on the issue before the work starts** — a comment naming what will be touched as a **function or line range**, not just a file. Two tranches at opposite ends of one file is fine; two in one function is not, and only a specific claim tells them apart. Dispatching a batch → one comment covering all of them, plus a "not claimed" line so the remaining surface stays readable
+- MUST run the collision check as **two** commands: `gh pr list --state open` **and** `git log origin/main --oneline -20 -- <file>`. A PR that merged an hour ago appears in neither the open list nor the working tree
+- MUST confirm the target is **reachable** before extracting from it — `grep` for the caller, `git log --all -S "<symbol>"`. Extracting from an orphan gives it named exports and tests, and argues to the next reader that it is load-bearing. `knip` answers *"is this file imported"*, NOT *"can this be reached"*: a type-only import and a test-only reader each keep a file "used", so a `.tsx` target needs `grep -rn "<ComponentName"` as well
+- **One file per agent.** NEVER two agents in one file, whatever the line distance between them
+
+**How many**
+
+- MUST check `uptime` before adding a worktree or an agent, and MUST NOT add one while the load average is already high — it is the *existing* work that pays, in timeouts that then have to be re-run and re-judged. Budget against cores, not against ambition
+- "The machine is loaded" MUST stop new work, not merely slow it. Reviews of what is already in flight continue, sequentially
+
+**Isolation**
+
+- Each agent MUST get its own git worktree. `node_modules` MUST be symlinked rather than installed per worktree — and the symlinks MUST be removed before the agent finishes. A leftover one makes `npx eslint .` lint a whole second copy of the repo, silently corrupting every count taken afterwards
+- NEVER run a command that mutates shared state from a worktree — `prisma generate` above all, when several tranches share one client. A stale client's errors belong to the environment and MUST NOT be chased as if they were the change
+
+**Measuring under concurrency**
+
+- A timeout at high load is the load, not the change. MUST re-run the file standalone (`--testTimeout=120000 --hookTimeout=120000`) before concluding a failure is yours, and MUST say which failures were re-run
+- A mutation sweep MUST assert the file matches a pristine copy **before** each mutation as well as after each restore. A fifty-minute sweep is a fifty-minute window for a sibling's `cp`, and a stray mutation reads as *more* coverage rather than less
+
+**When an agent dies mid-flight** (session limit, crash)
+
+- MUST resume rather than restart — the worktree holds the work. MUST re-establish state first (`git status`, `git log`, re-run the lint) and MUST verify the source matches the intended version before measuring anything: an interrupted sweep may have left a mutation behind
+- MUST re-sync `origin/main` on resume and re-run the gates on the merged result — CI runs against a combination nobody has executed
+
+## What the rules cost
 
 The setting throughout is a real one: `tne-ai/orion` #1802, a `sonarjs/cognitive-complexity` backlog
 of 65 entries in the ≤20 band, worked as one-function-per-PR tranches, four to five agents at a time,

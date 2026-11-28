@@ -350,8 +350,11 @@ codex exec --sandbox workspace-write \
 
    ── END WITH ONE TOP-LEVEL COMMENT, IN THIS ORDER ────────────────────────────
      Line 1, a verdict marker on its own line:
-       'CODEX VERDICT: LGTM' if you have no outstanding concerns ABOVE severity N
-       'CODEX VERDICT: CHANGES REQUESTED' followed by a bulleted summary of remaining issues
+       'CODEX VERDICT: LGTM (head <sha>)' if you have no outstanding concerns ABOVE severity N
+       'CODEX VERDICT: CHANGES REQUESTED (head <sha>)' followed by a bulleted summary of remaining issues
+     <sha> is the head commit you reviewed (at least 7 hex digits). It is required: a branch
+     can move while a round runs, so the comment's time does not say which head it judged,
+     and tools reading the PR (MulmoTerminal's board) trust a verdict only when it names one.
      N findings never change that line. An LGTM with a list of N notes under it is
      the normal shape of a converged round, not a contradiction.
      Then the axis table: one row per axis above, findings or 'none'.

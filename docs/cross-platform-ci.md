@@ -182,7 +182,7 @@ hang fails instead of holding the runner.
 - `gh run list --workflow windows-daily.yaml --limit 5` shows the daily actually running, and its
   failure step would fire.
 - Re-measure with step 1. Name the command that produced the timing rather than writing the minutes
-  into the PR body (CLAUDE.md → *NEVER put a figure in prose*).
+  into the PR body (CLAUDE.md → *Prose, names and comments*; cases in [`writing.md`](writing.md)).
 
 ## A globbing test script is a Windows failure — and two of the three repairs are worse
 
