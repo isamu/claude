@@ -33,4 +33,4 @@ Research-first upgrade of specific packages, with migration and runtime verifica
 7. **PR**: unique feature branch, and include the investigation results in
    the PR body (「この調査結果もいっしょに」): breaking changes found,
    affected/not-affected judgment, migration applied.
-8. Hand off to CI watching (ci-fix skill) and bot-review triage (gh-review-loop).
+8. Hand off to CI watching (ci-fix skill) and review (a local `/codex-cross-review` round; GitHub-side bots are not used).

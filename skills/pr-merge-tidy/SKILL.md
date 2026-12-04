@@ -64,9 +64,9 @@ When the user says 「ci通ったらマージ」 ("merge once CI is green") or
 similar, the PR isn't merged yet — run this mode first:
 
 1. `gh pr checks <N> --watch` in the background; report failures as
-   they appear and fix them (use `gh-review-loop` for the fix-push
-   loop when bots are involved).
-2. Once all checks are green, triage any new bot comments.
+   they appear and fix them. A fix push gets its own `/codex-cross-review`
+   round; GitHub-side review bots are not used or waited for.
+2. Once all checks are green, confirm the last Codex round is clean on the head.
 3. Confirm with the user, then `gh pr merge <N> --merge`.
 4. Continue with the tidy steps below.
 

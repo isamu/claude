@@ -1,5 +1,5 @@
 ---
-description: Sweep ALL open PRs of a repo to done — CI, bot comments, fixes, merge — one by one. Use when the user says "openなPRを順次マージ", "全部のPRをみて", "CI監視してマージし、終わったら続きを", "PRぜんぶ片付けて". For a single PR's bot-review loop use gh-review-loop; for post-merge cleanup use pr-merge-tidy.
+description: Sweep ALL open PRs of a repo to done — CI, bot comments, fixes, merge — one by one. Use when the user says "openなPRを順次マージ", "全部のPRをみて", "CI監視してマージし、終わったら続きを", "PRぜんぶ片付けて". For a single PR's review loop use codex-cross-review; for post-merge cleanup use pr-merge-tidy.
 ---
 
 # PR Babysit
@@ -12,8 +12,8 @@ Iterate over every open PR in the repo until the queue is empty.
    Order by readiness: green CI + approved + no conflicts first; drafts last.
 2. **Per PR**:
    - `gh pr checks <n>` — red? apply the ci-fix skill flow on that branch
-   - Read ALL bot reviewers' comments (CodeRabbit, Sourcery, Codex) —
-     triage per global PR Bot Review Handling rules; fix or reply
+   - Review with a local `/codex-cross-review` round if the head has none clean;
+     GitHub-side review bots are not used, waited for or requested
    - Conflicts? merge the base branch INTO the PR branch (never rebase)
    - Green + triaged → confirm with the user, then `gh pr merge <n> --merge`
      (never squash). Close linked issues that the merge resolves.

@@ -14,7 +14,6 @@ This skill orchestrates; the depth lives in the skills it calls. Do not re-imple
 | step | delegate to |
 |---|---|
 | review loop on the PR | `/codex-cross-review` |
-| bot comments it did not cover | `/gh-review-loop` |
 | a red CI run | `/ci-fix` |
 | a refactor claiming "behaves the same" | `/refactor-safely` |
 | plan file to `plans/done/` | `/pr-merge-tidy` |
@@ -105,8 +104,8 @@ Push, open the PR, and comment the PR link on the issue if the repo does not do 
 ## Phase 7 — Review and CI
 
 1. Run `/codex-cross-review <PR>` to its exit: one clean round on an unchanged head.
-2. Then read every other bot's comments on the final head (`/gh-review-loop` rules): answer or fix
-   each one. A fix pushed here sends the PR back to step 1 for its own round.
+2. Do not use, wait for, request or re-trigger GitHub-side review bots (CodeRabbit, Sourcery, a
+   Codex auto-review workflow); the local Codex loop in step 1 is the review.
 3. CI must be green on the head that will merge. A red check goes through `/ci-fix`; a failure
    that predates the branch is recorded, not ignored.
 4. Before merging, sync the default branch into the feature branch (merge, never rebase) if it

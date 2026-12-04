@@ -1,0 +1,20 @@
+{
+  "name": "skill-gepa-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AxGEPA loop that tunes one SKILL.md against its own fixtures, via claude -p",
+  "scripts": {
+    "tune": "tsx src/cli.ts",
+    "test": "tsx --test test/test_*.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
