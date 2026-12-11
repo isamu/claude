@@ -12,6 +12,7 @@ Settle this BEFORE designing anything, in this order, and record the answer:
 
 - Findings phrased as **shape** — "possible race", "may be null", "unbounded loop" — are claims about how the code looks, not about what production does. Bot reviews and your own skim both produce these in volume. MUST convert each into a concrete chain (entry point → caller → input value) or classify it as not established.
 - A failing test proves a disagreement between test and code, not that the **code** is the wrong half. MUST check the test's own assumption before editing source.
+- **Symptom first, the reporter's diagnosis after.** Their suspected cause is a hypothesis, not evidence: read it first and the search anchors on their file, their line, their theory, so the real cause has to overcome that head start. The answer-check afterwards is not a formality — the reporter knows what they were doing and what they expected, the half you cannot reconstruct, and each wrong guess marks a place where the product misled a real person. Report that place too, as a defect of its own when it is one.
 - When the issue is real but the reported CAUSE is wrong, MUST say both. Fixing the reported cause closes the report and leaves the bug live.
 - "Not reproducible" / "unreachable" is a **result**, and MUST be reported with what was checked and what could not be — never dropped silently, or the next person re-runs the same investigation from zero.
 
